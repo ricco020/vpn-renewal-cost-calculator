@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VPN renewal cost calculator: what a VPN deal costs after the first term</title>
+<meta name="description" content="Enter a VPN deal's upfront price, the months it covers and the renewal price. See the total paid over 1 to 5 years and the real cost per month once auto-renewal kicks in.">
+<style>
+:root{--ink:#15202b;--paper:#f6f1e7;--accent:#c2410c;--line:#d6cbb6;--soft:#efe6d4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Georgia,"Iowan Old Style",serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font:700 2rem/1.15 "Courier New",monospace;letter-spacing:-.5px;margin:0 0 12px}
+h1 span{color:var(--accent)}
+p.lead{margin:0 0 28px;font-size:1.05rem}
+fieldset{border:2px solid var(--ink);padding:18px 20px;margin:0 0 24px;background:#fffaf0}
+legend{font:700 .9rem "Courier New",monospace;text-transform:uppercase;padding:0 6px}
+label{display:block;margin:10px 0 4px;font:600 .85rem "Courier New",monospace}
+input,select{width:100%;padding:8px 10px;font:1rem "Courier New",monospace;border:1px solid var(--line);background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+table{width:100%;border-collapse:collapse;margin:8px 0 6px;font-family:"Courier New",monospace}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--ink);color:var(--paper)}
+tr.hl td{background:var(--soft)}
+.small{font-size:.85rem;color:#4a5560}
+.bar{height:10px;background:var(--accent);display:inline-block;vertical-align:middle}
+footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;font-size:.9rem}
+a{color:var(--accent)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>VPN renewal cost <span>calculator</span></h1>
+<p class="lead">A VPN deal is quoted per month, but you pay the whole first term upfront and the plan then renews at a standard yearly rate. Type the three numbers from the order page and see what you really pay over one to five years. Everything runs in your browser, nothing is sent anywhere.</p>
+
+<fieldset>
+<legend>The deal</legend>
+<label for="preset">Start from an example</label>
+<select id="preset">
+<option value="custom">Custom (type your own numbers)</option>
+<option value="nord" selected>NordVPN Basic, 2-year Black Friday plan (read 18 Nov 2026, France)</option>
+</select>
+<div class="grid">
+<div><label for="upfront">Price paid upfront for the first term</label><input id="upfront" type="number" min="0" step="0.01"></div>
+<div><label for="months">Months covered by the first term</label><input id="months" type="number" min="1" step="1"></div>
+<div><label for="renew">Renewal price per year</label><input id="renew" type="number" min="0" step="0.01"></div>
+<div><label for="monthly">Month-to-month price (optional, for comparison)</label><input id="monthly" type="number" min="0" step="0.01"></div>
+</div>
+</fieldset>
+
+<table aria-live="polite">
+<thead><tr><th>After</th><th>Total paid</th><th>Real cost / month</th><th>Month-to-month</th></tr></thead>
+<tbody id="out"></tbody>
+</table>
+<p class="small" id="note"></p>
+
+<h2>How the total is counted</h2>
+<p>The first term is billed once, on day one. When it ends, the plan renews for 12 months at the renewal price, billed upfront again, and so on. "Total paid" is the money that has left your account by the end of each period, which is why the cost per month can look high right after a renewal: you have already paid for months you have not used yet. Turning auto-renewal off before the term ends stops the renewal charges.</p>
+
+<footer>
+<p>The NordVPN example uses the figures in <a href="https://www.anonymflow.com/en/blog/real-price-of-vpns-with-commitment">AnonymFlow's NordVPN cost breakdown</a>: Basic at €80.73 for 27 months during Black Friday, €139.08 per year at renewal, €14.99 month to month, read on NordVPN's euro pricing page on 18 November 2026. Prices change with the season and the country, so check the order page before you buy.</p>
+<p class="small">Source code: <a href="https://github.com/ricco020/vpn-renewal-cost-calculator">github.com/ricco020/vpn-renewal-cost-calculator</a>. MIT licence.</p>
+</footer>
+</main>
+<script>
+const P={nord:{upfront:80.73,months:27,renew:139.08,monthly:14.99}};
+const $=id=>document.getElementById(id);
+function paidBy(m,d){if(m<=0)return 0;let t=d.upfront;let covered=d.months;while(covered<m){t+=d.renew;covered+=12;}return t;}
+function fmt(x){return x.toFixed(2);}
+function run(){
+ const d={upfront:+$('upfront').value||0,months:Math.max(1,+$('months').value||1),renew:+$('renew').value||0,monthly:+$('monthly').value||0};
+ let rows='';
+ for(const y of [1,2,3,4,5]){const m=y*12,t=paidBy(m,d);
+  rows+=`<tr class="${y===3?'hl':''}"><td>${y} year${y>1?'s':''}</td><td>${fmt(t)}</td><td>${fmt(t/m)}</td><td>${d.monthly?fmt(d.monthly*m):'-'}</td></tr>`;}
+ $('out').innerHTML=rows;
+ const entry=d.upfront/d.months, after=d.renew/12;
+ $('note').textContent=`Advertised rate during the first term: ${fmt(entry)} per month. After renewal: ${fmt(after)} per month, ${entry>0?(after/entry).toFixed(1):'-'} times the entry rate.`;
+}
+function load(k){if(P[k]){for(const f in P[k])$(f).value=P[k][f];}run();}
+$('preset').addEventListener('change',e=>load(e.target.value));
+for(const f of ['upfront','months','renew','monthly'])$(f).addEventListener('input',()=>{$('preset').value='custom';run();});
+load('nord');
+</script>
+</body>
+</html>
