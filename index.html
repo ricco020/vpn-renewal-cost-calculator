@@ -40,7 +40,7 @@ a{color:var(--accent)}
 <label for="preset">Start from an example</label>
 <select id="preset">
 <option value="custom">Custom (type your own numbers)</option>
-<option value="nord" selected>NordVPN Basic, 2-year Black Friday plan (read 18 Nov 2026, France)</option>
+<option value="nord" selected>NordVPN Basic, 2-year plan, standard price (France, Black Friday ended 30 Nov 2026)</option>
 </select>
 <div class="grid">
 <div><label for="upfront">Price paid upfront for the first term</label><input id="upfront" type="number" min="0" step="0.01"></div>
@@ -60,12 +60,12 @@ a{color:var(--accent)}
 <p>The first term is billed once, on day one. When it ends, the plan renews for 12 months at the renewal price, billed upfront again, and so on. "Total paid" is the money that has left your account by the end of each period, which is why the cost per month can look high right after a renewal: you have already paid for months you have not used yet. Turning auto-renewal off before the term ends stops the renewal charges.</p>
 
 <footer>
-<p>The NordVPN example uses the figures in <a href="https://www.anonymflow.com/en/blog/real-price-of-vpns-with-commitment">AnonymFlow's NordVPN cost breakdown</a>: Basic at €80.73 for 27 months during Black Friday, €139.08 per year at renewal, €14.99 month to month, read on NordVPN's euro pricing page on 18 November 2026. Prices change with the season and the country, so check the order page before you buy.</p>
+<p>The NordVPN example uses the figures in <a href="https://www.anonymflow.com/en/blog/real-price-of-vpns-with-commitment">AnonymFlow's NordVPN cost breakdown</a>: Basic at €94.23 for 27 months (standard 2-year price, back in force after the Black Friday sale at €80.73 ended on 30 November 2026), €139.08 per year at renewal, €14.99 month to month, from NordVPN's euro pricing page as reported in that breakdown (updated 2 December 2026). Prices change with the season and the country, so check the order page before you buy.</p>
 <p class="small">Source code: <a href="https://github.com/ricco020/vpn-renewal-cost-calculator">github.com/ricco020/vpn-renewal-cost-calculator</a>. MIT licence.</p>
 </footer>
 </main>
 <script>
-const P={nord:{upfront:80.73,months:27,renew:139.08,monthly:14.99}};
+const P={nord:{upfront:94.23,months:27,renew:139.08,monthly:14.99}};
 const $=id=>document.getElementById(id);
 function paidBy(m,d){if(m<=0)return 0;let t=d.upfront;let covered=d.months;while(covered<m){t+=d.renew;covered+=12;}return t;}
 function fmt(x){return x.toFixed(2);}
